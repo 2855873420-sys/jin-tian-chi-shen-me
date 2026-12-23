@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>今天吃什么</title>
+    <meta name="description" content="点一下就帮你选好今天吃什么，还记得你的口味，避开最近吃过的。" />
+    <meta property="og:title" content="今天吃什么" />
+    <meta property="og:description" content="别纠结啦，点一下就帮你选好，还记得你喜欢吃什么。" />
+    <meta property="og:type" content="website" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="theme-color" content="#1e7a52" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #edf5ee;
+        --surface: #ffffff;
+        --surface-2: #f2f8f2;
+        --ink: #17352a;
+        --muted: #5c7268;
+        --accent: #e4572e;
+        --accent-ink: #ffffff;
+        --green: #1e7a52;
+        --green-soft: #dcefe0;
+        --chip: #e4f0e5;
+        --line: #d3e4d6;
+        --slot: #17352a;
+        --slot-ink: #fdf6ec;
+        --shadow: 0 10px 30px rgba(23, 53, 42, 0.10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1e16;
+          --surface: #152a20;
+          --surface-2: #1a3327;
+          --ink: #e9f4ec;
+          --muted: #a3bcae;
+          --accent: #ff7a4d;
+          --accent-ink: #2a1408;
+          --green: #4cc38a;
+          --green-soft: #1e3d2d;
+          --chip: #1e3529;
+          --line: #2a4636;
+          --slot: #0a1710;
+          --slot-ink: #fdf6ec;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        line-height: 1.6;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button { font: inherit; cursor: pointer; min-height: 2.5rem; }
+      button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+
+      /* ---------- header ---------- */
+      .hero { margin-bottom: 18px; }
+      .dateline { color: var(--green); font-weight: 700; font-size: 0.92rem; margin: 0 0 6px; }
+      h1 {
+        font-family: "Songti SC", "STSong", "SimSun", serif;
+        font-size: clamp(2.1rem, 8vw, 3.4rem);
+        line-height: 1.15; margin: 0 0 8px; font-weight: 900; letter-spacing: 0.01em;
+      }
+      h1 .hl { color: var(--accent); }
+      .sub { color: var(--muted); margin: 0; font-size: 1.02rem; }
+      @media (min-width: 820px) {
+        .wrap { padding: 36px 24px 64px; }
+      }
+
+      /* ---------- cards & sections ---------- */
+      .card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 20px; padding: 20px; box-shadow: var(--shadow);
+      }
+      .grid { display: grid; gap: 18px; }
+      @media (min-width: 820px) {
+        .grid-main { grid-template-columns: 1.08fr 0.92fr; align-items: start; }
+      }
+      h2 {
+        font-family: "Songti SC", "STSong", "SimSun", serif;
+        font-size: 1.35rem; margin: 0 0 4px; font-weight: 900;
+      }
+      .sec-sub { color: var(--muted); font-size: 0.92rem; margin: 0 0 16px; }
+      .label { font-size: 0.85rem; font-weight: 700; color: var(--muted); margin: 16px 0 8px; }
+      .label:first-of-type { margin-top: 0; }
+
+      /* ---------- chips ---------- */
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        border: 1px solid var(--line); background: var(--chip); color: var(--ink);
+        border-radius: 999px; padding: 8px 16px; font-size: 0.95rem; font-weight: 500;
+        transition: background 0.15s, color 0.15s, border-color 0.15s;
+      }
+      .chip[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; font-weight: 700; }
+      .chip.meal[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+      /* ---------- slot ---------- */
+      .slot {
+        margin-top: 20px; background: var(--slot); color: var(--slot-ink);
+        border-radius: 16px; padding: 26px 18px 22px; text-align: center;
+        position: relative; overflow: hidden;
+      }
+      .slot::before, .slot::after {
+        content: ""; position: absolute; top: 50%; width: 22px; height: 22px;
+        background: var(--surface); border-radius: 50%; transform: translateY(-50%);
+      }
+      .slot::before { left: -11px; } .slot::after { right: -11px; }
+      .slot-meal { font-size: 0.85rem; letter-spacing: 0.35em; opacity: 0.75; margin: 0 0 6px; }
+      .slot-name {
+        font-family: "Songti SC", "STSong", "SimSun", serif; font-weight: 900;
+        font-size: clamp(1.7rem, 7vw, 2.5rem); line-height: 1.3; margin: 0; min-height: 1.3em;
+      }
+      .slot-name.rolling { opacity: 0.85; filter: blur(0.4px); }
+      .slot-name.pop { animation: pop 0.45s ease; }
+      @keyframes pop { 0% { transform: scale(0.92); } 55% { transform: scale(1.05); } 100% { transform: scale(1); } }
+      .slot-status { margin: 8px 0 0; font-size: 0.92rem; opacity: 0.8; min-height: 1.5em; }
+      .result { margin-top: 16px; display: none; }
+      .result.show { display: block; animation: fadein 0.35s ease; }
+      @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+      .result-desc { margin: 0 0 12px; }
+      .result-shop { margin: 8px 0 0; font-weight: 700; color: var(--green, #1e7a52); }
+      .stats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+      .stat {
+        background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
+        padding: 6px 12px; font-size: 0.9rem;
+      }
+      .stat b { color: var(--accent); font-size: 1.05rem; }
+      .tip {
+        background: var(--green-soft); border-radius: 12px; padding: 10px 14px;
+        font-size: 0.94rem; margin: 0;
+      }
+      .tip b { color: var(--green); }
+
+      /* ---------- buttons ---------- */
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+      .btn {
+        border-radius: 999px; padding: 12px 24px; font-weight: 700; font-size: 1rem;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        min-height: 3.25rem; transition: transform 0.1s, opacity 0.15s;
+      }
+      .btn:active { transform: scale(0.97); }
+      .btn-primary {
+        background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
+        flex: 1 1 180px; font-size: 1.12rem; box-shadow: 0 8px 20px rgba(228, 87, 46, 0.30);
+      }
+      .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
+      .btn[disabled] { opacity: 0.55; cursor: wait; }
+      .btn-sm { padding: 6px 14px; min-height: 2.5rem; font-size: 0.9rem; flex: none; }
+
+      /* ---------- daily plan ---------- */
+      .plan-total {
+        display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline;
+        background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 14px; padding: 12px 16px; margin-bottom: 14px;
+      }
+      .plan-total .big { font-size: 1.5rem; font-weight: 900; color: var(--accent); }
+      .plan-total span { color: var(--muted); font-size: 0.9rem; }
+      .meal-row {
+        display: flex; gap: 12px; align-items: flex-start;
+        padding: 13px 0; border-bottom: 1px dashed var(--line);
+      }
+      .meal-row:last-child { border-bottom: none; padding-bottom: 2px; }
+      .meal-badge {
+        flex: none; width: 44px; height: 44px; border-radius: 14px;
+        background: var(--green-soft); color: var(--green);
+        display: grid; place-items: center; font-weight: 900;
+        font-family: "Songti SC", "STSong", serif; font-size: 1rem;
+      }
+      .meal-body { flex: 1; min-width: 0; }
+      .meal-name { font-weight: 700; margin: 0; }
+      .meal-meta { color: var(--muted); font-size: 0.87rem; margin: 2px 0 0; }
+      .swap { flex: none; }
+
+      /* ---------- week ---------- */
+      .week-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+      .week-tab {
+        flex: 1 1 0; min-width: 40px; padding: 8px 2px; border-radius: 12px;
+        border: 1px solid var(--line); background: var(--chip); color: var(--ink);
+        font-size: 0.92rem; font-weight: 500; position: relative;
+      }
+      .week-tab[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; font-weight: 700; }
+      .week-tab .today-dot {
+        display: block; font-size: 0.68rem; line-height: 1.2; opacity: 0.85; font-weight: 400;
+      }
+      .week-list { margin: 0; padding: 0; list-style: none; }
+      .week-list li {
+        display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px dashed var(--line);
+        align-items: baseline;
+      }
+      .week-list li:last-child { border-bottom: none; }
+      .week-list .when { flex: none; width: 3.2em; color: var(--green); font-weight: 700; font-size: 0.92rem; }
+      .week-list .what { flex: 1; }
+      .week-list .kcal { color: var(--muted); font-size: 0.85rem; flex: none; }
+
+      /* ---------- water & principles ---------- */
+      .water { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 4px; }
+      .drop {
+        width: 44px; height: 52px; border-radius: 12px 12px 16px 16px;
+        border: 1px solid var(--line); background: var(--surface-2);
+        display: grid; place-items: center; padding: 0;
+      }
+      .drop svg { width: 20px; height: 26px; }
+      .drop path { fill: none; stroke: var(--muted); stroke-width: 1.6; }
+      .drop[aria-pressed="true"] { background: var(--green-soft); border-color: var(--green); }
+      .drop[aria-pressed="true"] path { fill: #3d9bd6; stroke: #3d9bd6; }
+      .principles { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+      .principles li { display: flex; gap: 12px; align-items: flex-start; }
+      .principles .num {
+        flex: none; width: 30px; height: 30px; border-radius: 50%;
+        background: var(--accent); color: var(--accent-ink);
+        display: grid; place-items: center; font-weight: 900; font-size: 0.95rem; margin-top: 2px;
+      }
+      .principles p { margin: 0; }
+      .principles .muted { color: var(--muted); font-size: 0.92rem; }
+      .foot { color: var(--muted); font-size: 0.85rem; text-align: center; margin: 26px 0 0; }
+      .mem-hint { color: var(--green); font-size: 0.9rem; font-weight: 700; margin: 14px 0 0; min-height: 1.4em; }
+      .btn-like[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .btn-dislike[aria-pressed="true"] { background: var(--slot); border-color: var(--slot); color: var(--slot-ink); }
+      .mem-group { margin-top: 14px; }
+      .mem-group:first-of-type { margin-top: 4px; }
+      .mem-list { margin: 0; padding: 0; list-style: none; }
+      .mem-list li {
+        display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line);
+        align-items: baseline; font-size: 0.95rem;
+      }
+      .mem-list li:last-child { border-bottom: none; }
+      .mem-list .when { flex: none; color: var(--muted); font-size: 0.85rem; width: 6.5em; }
+      .mem-empty { color: var(--muted); font-size: 0.92rem; margin: 0; }
+      .mem-chip {
+        border: 1px solid var(--line); background: var(--chip); color: var(--ink);
+        border-radius: 999px; padding: 5px 12px; font-size: 0.9rem; min-height: 2.2rem;
+      }
+      .mem-chip .x { color: var(--muted); margin-left: 6px; }
+
+      .toast {
+        position: fixed; left: 50%; bottom: calc(24px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translate(-50%, 16px); background: var(--slot); color: var(--slot-ink);
+        padding: 12px 22px; border-radius: 999px; font-weight: 700; font-size: 0.95rem;
+        opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s; z-index: 20;
+        max-width: calc(100vw - 32px); text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+      .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 15; overflow: hidden; }
+      .confetti i {
+        position: absolute; top: -14px; width: 9px; height: 14px; border-radius: 3px;
+        animation: fall linear forwards;
+      }
+      @keyframes fall { to { transform: translateY(105vh) rotate(560deg); opacity: 0.7; } }
+      @media (prefers-reduced-motion: reduce) {
+        .slot-name.pop, .result.show, .confetti i { animation: none; }
+        .btn:active { transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="hero">
+        <p class="dateline" id="dateline">今天也要好好吃饭</p>
+        <h1>别纠结啦，今天<span class="hl">吃什么</span>听我的</h1>
+        <p class="sub">点一下就帮你选好。它还记得你的口味：喜欢的多推，不喜欢的不推，最近吃过的先避开。</p>
+      </header>
+
+      <div class="grid grid-main">
+        <!-- 随机选菜 -->
+        <section class="card" aria-labelledby="picker-title">
+          <h2 id="picker-title">随机选一顿</h2>
+          <p class="sec-sub">先选想吃的感觉，再点下面的大按钮。</p>
+
+          <p class="label">吃哪一顿</p>
+          <div class="chips" id="meal-chips" role="group" aria-label="选择餐次"></div>
+
+          <p class="label">现在的心情</p>
+          <div class="chips" id="mood-chips" role="group" aria-label="选择口味偏好"></div>
+
+          <p class="label">在哪里吃</p>
+          <div class="chips" id="scene-chips" role="group" aria-label="选择就餐场景"></div>
+
+          <div class="slot">
+            <p class="slot-meal" id="slot-meal">午 餐</p>
+            <p class="slot-name" id="slot-name">点下面，开始选</p>
+            <p class="slot-status" id="slot-status">选择困难症，包治。</p>
+          </div>
+
+          <div class="result" id="result" aria-live="polite">
+            <p class="result-desc" id="result-desc"></p>
+            <p class="result-shop" id="result-shop" hidden></p>
+            <div class="stats">
+              <span class="stat">约 <b id="stat-kcal">0</b> 大卡</span>
+              <span class="stat">蛋白质约 <b id="stat-protein">0</b> 克</span>
+              <span class="stat" id="stat-tags"></span>
+            </div>
+            <p class="tip"><b>这样吃更健康：</b><span id="result-tip"></span></p>
+          </div>
+
+          <p class="mem-hint" id="mem-hint"></p>
+          <div class="actions">
+            <button class="btn btn-primary" id="roll-btn" type="button">帮我选！</button>
+            <button class="btn btn-green" id="confirm-btn" type="button" hidden>就吃这个</button>
+            <button class="btn btn-like" id="like-btn" type="button" aria-pressed="false" hidden>喜欢这个</button>
+            <button class="btn btn-dislike" id="dislike-btn" type="button" aria-pressed="false" hidden>不想吃这个</button>
+            <button class="btn" id="copy-btn" type="button" hidden>复制发给他</button>
+          </div>
+        </section>
+
+        <!-- 今日安排 -->
+        <section class="card" aria-labelledby="plan-title">
+          <h2 id="plan-title">今日健康安排</h2>
+          <p class="sec-sub">三餐加一份加餐，荤素搭配、蛋白管够。同一天打开，看到的是同一份安排。</p>
+          <div class="plan-total">
+            <span>全天约</span><span class="big" id="plan-kcal">0</span><span>大卡</span>
+            <span>蛋白质约 <b id="plan-protein">0</b> 克</span>
+          </div>
+          <div id="plan-list"></div>
+          <div class="actions">
+            <button class="btn btn-primary" id="reshuffle-btn" type="button">换一套安排</button>
+            <button class="btn" id="copy-plan-btn" type="button">复制今日菜单</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="grid" style="margin-top:18px">
+        <!-- 记忆 -->
+        <section class="card" aria-labelledby="mem-title">
+          <h2 id="mem-title">它记得你的口味</h2>
+          <p class="sec-sub">记在这台手机的浏览器里，下次点开还在；换手机或清浏览器数据会重置。</p>
+          <div class="mem-group">
+            <p class="label">最近吃过（选菜时先避开）</p>
+            <ul class="mem-list" id="mem-history"></ul>
+            <p class="mem-empty" id="mem-history-empty">还没定过菜，选好点「就吃这个」就会记在这里。</p>
+          </div>
+          <div class="mem-group">
+            <p class="label">喜欢的（会多推，点一下移除）</p>
+            <div class="chips" id="mem-likes"></div>
+            <p class="mem-empty" id="mem-likes-empty">抽到喜欢的，点「喜欢这个」告诉它。</p>
+          </div>
+          <div class="mem-group">
+            <p class="label">不想吃的（不再推，点一下恢复）</p>
+            <div class="chips" id="mem-dislikes"></div>
+            <p class="mem-empty" id="mem-dislikes-empty">没有忌口，很好养。</p>
+          </div>
+          <div class="actions">
+            <button class="btn btn-sm" id="mem-clear-btn" type="button">清空全部记忆</button>
+          </div>
+        </section>
+
+        <!-- 一周参考 -->
+        <section class="card" aria-labelledby="week-title">
+          <h2 id="week-title">这一周吃什么</h2>
+          <p class="sec-sub">提前把一周都安排好，每天不重样，照着吃就行。</p>
+          <div class="week-tabs" id="week-tabs" role="group" aria-label="选择星期"></div>
+          <ul class="week-list" id="week-list"></ul>
+        </section>
+
+        <div class="grid grid-main">
+          <!-- 喝水 -->
+          <section class="card" aria-labelledby="water-title">
+            <h2 id="water-title">今天喝水了吗</h2>
+            <p class="sec-sub" id="water-sub">目标 8 杯，喝完一杯点一下。</p>
+            <div class="water" id="water"></div>
+          </section>
+
+          <!-- 健康小原则 -->
+          <section class="card" aria-labelledby="tips-title">
+            <h2 id="tips-title">吃得健康，就这几条</h2>
+            <p class="sec-sub">不用节食，记住这三条就够了。</p>
+            <ul class="principles">
+              <li><span class="num">1</span><p><b>211 餐盘</b><br /><span class="muted">一餐里蔬菜占一半，蛋白质和主食各占四分之一，吃饱也不怕胖。</span></p></li>
+              <li><span class="num">2</span><p><b>每餐有蛋白质</b><br /><span class="muted">鸡蛋、牛奶、鱼虾、鸡肉、豆腐轮着来，皮肤好、不容易饿。</span></p></li>
+              <li><span class="num">3</span><p><b>七分饱，慢慢吃</b><br /><span class="muted">吃到不饿就停，奶茶换成无糖茶或柠檬水，甜的留给周末。</span></p></li>
+            </ul>
+          </section>
+        </div>
+      </div>
+
+      <p class="foot">热量和蛋白质为常见份量估算，按自己的饭量增减主食就好。好好吃饭，也是被爱的一种方式。</p>
+    </main>
+
+    <div class="toast" id="toast" role="status"></div>
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+    <script>
+      // ---------------- 菜单数据 ----------------
+      // mood: light清淡 spicy想吃辣 meat想吃肉 slim轻食 warm养胃
+      // scene: canteen食堂 takeaway外卖 home自己做 out出去吃
+      function d(name, kcal, protein, desc, tip, moods, scenes, shop) {
+        return { name: name, kcal: kcal, protein: protein, desc: desc, tip: tip, moods: moods, scenes: scenes, shop: shop || "" };
+      }
+      var DISHES = {
+        breakfast: [
+          d("燕麦牛奶碗 + 水煮蛋", 380, 18, "热乎乎的燕麦配牛奶，再加一个蛋，饱腹又不腻。", "燕麦选原味的，别加糖，靠牛奶的甜味就够了。", ["light","slim","warm"], ["home","canteen"]),
+          d("全麦三明治 + 无糖豆浆", 420, 20, "鸡蛋、生菜、番茄夹进全麦面包，清爽顶饱。", "酱料少抹一点，换成一片芝士更香。", ["light","slim"], ["home","takeaway","canteen"]),
+          d("小米粥 + 鸡蛋 + 凉拌黄瓜", 350, 15, "养胃小米粥配鸡蛋，清清爽爽开启一天。", "粥里加几颗红枣，自然甜，不用放糖。", ["light","warm","slim"], ["home","canteen"]),
+          d("玉米 + 茶叶蛋 + 牛奶", 400, 19, "粗粮加蛋白质，简单但营养很全。", "玉米选甜玉米，热量更低，口感也更好。", ["light","slim"], ["canteen","takeaway","home"]),
+          d("蔬菜鸡蛋饼 + 酸奶", 410, 19, "胡萝卜、葱花摊进蛋饼里，香香软软。", "用不粘锅少放油，配无糖酸奶更清爽。", ["light","warm"], ["home","canteen"]),
+          d("皮蛋瘦肉粥 + 青菜", 430, 21, "咸香浓稠，早上来一碗整个人都暖了。", "让老板多放青菜少放油条，负担小很多。", ["meat","warm"], ["canteen","takeaway","out"]),
+          d("豆腐脑 + 全麦包子", 390, 18, "嫩豆腐脑配一个包子，植物蛋白拉满。", "豆腐脑选咸口少卤，包子选菜馅或鸡肉馅。", ["light","warm"], ["canteen","takeaway","out"]),
+          d("番茄鸡蛋面", 460, 18, "酸甜开胃的汤面，早上吃特别舒服。", "面条煮七分熟，多放番茄和青菜。", ["warm","light"], ["home","canteen","takeaway"]),
+          d("紫薯 + 鸡蛋 + 牛奶", 380, 17, "紫薯的膳食纤维加鸡蛋牛奶，轻食首选。", "紫薯提前蒸好放冰箱，早上热一下就行。", ["slim","light"], ["home","canteen"]),
+          d("鲜肉小馄饨 + 烫青菜", 450, 20, "皮薄馅嫩，一碗下肚暖乎乎。", "汤少喝一点，青菜多加一份。", ["meat","warm"], ["canteen","takeaway","out"]),
+          d("杂粮煎饼（多菜少酱）", 440, 16, "脆脆的煎饼裹满生菜，赶时间也能吃好。", "薄脆换成生菜，酱少刷，照样好吃。", ["spicy"], ["canteen","takeaway","out"]),
+          d("酸奶燕麦杯 + 水果", 360, 15, "无糖酸奶层层叠燕麦和水果，像甜品一样。", "水果选蓝莓、猕猴桃，甜度低营养高。", ["slim","light"], ["home"]),
+          d("山药红枣粥 + 鸡蛋", 370, 16, "山药养胃，红枣补气，温温柔柔的一餐。", "山药去皮时戴手套，不然手会痒哦。", ["warm","light","slim"], ["home","canteen"]),
+          d("生煎包 + 紫菜蛋花汤", 520, 19, "偶尔放纵一下，焦脆生煎配清汤正好解腻。", "生煎吃 4 个就好，汤喝完，满足感拉满。", ["meat"], ["out","takeaway","canteen"]),
+          d("苏式生煎（外卖高评分·热销）", 520, 20, "底脆汁多，苏州外卖早餐热销款，配清汤正好。", "生煎吃4到6个，配紫菜汤解腻，蘸醋少放辣。", ["meat","warm"], ["takeaway","out"], "哑巴生煎"),
+          d("苏式鲜肉月饼（外卖高评分·热销）", 480, 16, "酥皮鲜肉馅，中秋前后外卖排队款，偶尔解馋。", "吃2个配无糖豆浆，别再配甜饮料。", ["meat"], ["takeaway","out"], "长发西饼"),
+          d("桂花赤豆糖粥（外卖高评分·热销）", 360, 9, "赤豆软糯桂花香，苏式糖粥暖胃又治愈。", "备注少糖，配一个鸡蛋补蛋白质。", ["warm","light"], ["takeaway","out"], "潘玉麟糖粥")
+        ],
+        lunch: [
+          d("番茄炒蛋 + 清炒时蔬 + 糙米饭", 560, 22, "国民下饭菜配时蔬和糙米饭，均衡又满足。", "番茄炒蛋少放糖，糙米饭更扛饿。", ["light"], ["home","canteen","takeaway"]),
+          d("香煎鸡胸 + 西兰花 + 杂粮饭", 540, 38, "高蛋白低脂肪，健身女孩的标准午餐。", "鸡胸提前用黑胡椒和生抽腌一下，一点都不柴。", ["slim","meat"], ["home","takeaway","canteen"]),
+          d("清蒸鲈鱼 + 蒜蓉青菜 + 米饭", 580, 36, "鱼肉鲜嫩，青菜爽脆，吃完没有负担。", "蒸鱼的汤汁拌饭超香，不用额外加酱油。", ["light","meat"], ["home","out","canteen"]),
+          d("麻辣烫（多菜少丸子）", 600, 28, "想吃辣的时候来一碗，自己挑菜最过瘾。", "多拿青菜、豆腐、鸡肉，丸子和油条少拿，汤底选微辣。", ["spicy"], ["out","takeaway","canteen"]),
+          d("牛肉面 + 烫青菜", 620, 32, "大块牛肉配劲道面条，再加一份青菜。", "面汤少喝，牛肉和青菜吃完，蛋白质管够。", ["meat","warm"], ["out","takeaway","canteen"]),
+          d("黄焖鸡米饭（外卖高评分·热销）", 640, 34, "酱香浓郁的鸡肉配米饭，超级下饭。", "鸡皮去掉，米饭吃一小碗，再配一份凉拌菜。", ["meat"], ["takeaway","canteen","out"], "杨铭宇黄焖鸡"),
+          d("酸菜鱼 + 米饭", 610, 35, "酸辣开胃，鱼片嫩滑，配饭一绝。", "鱼片多吃，酸菜和汤少碰，辣度选中辣就好。", ["spicy","meat"], ["out","takeaway"]),
+          d("虾仁滑蛋 + 时蔬 + 米饭", 550, 30, "虾仁弹牙、鸡蛋嫩滑，清淡里有鲜味。", "滑蛋用小火慢慢推，口感像布丁。", ["light","meat"], ["home","canteen","takeaway"]),
+          d("卤鸡腿饭 + 青菜", 590, 33, "食堂经典，卤鸡腿入味，配青菜刚好。", "鸡腿去皮吃，卤汁别全浇在饭上。", ["meat"], ["canteen","takeaway"]),
+          d("日式照烧鸡腿饭", 600, 32, "甜咸照烧汁裹着鸡腿，配海苔碎超香。", "让店家酱汁减半，多加一份蔬菜。", ["meat"], ["takeaway","out","canteen"]),
+          d("菌菇豆腐煲 + 杂粮饭", 520, 24, "豆腐吸满菌菇的鲜味，素食也能很满足。", "豆腐选老豆腐，蛋白质更高更扛饿。", ["light","slim","warm"], ["home","canteen","takeaway"]),
+          d("辣椒炒肉 + 青菜 + 米饭", 630, 29, "湘菜经典，辣得过瘾，肉香十足。", "瘦肉多、肥肉少，青菜一定要配一份。", ["spicy","meat"], ["home","canteen","takeaway"]),
+          d("鸡胸沙拉碗 + 全麦面包", 480, 36, "满满一碗蔬菜和鸡胸，清爽无负担。", "沙拉酱选油醋汁，别用蛋黄酱，热量差三倍。", ["slim","light"], ["takeaway","home","out"]),
+          d("冬瓜排骨汤 + 米饭 + 青菜", 570, 28, "清甜的汤配排骨，暖胃又滋补。", "排骨选瘦一点的，汤撇掉浮油再喝。", ["warm","light","meat"], ["home","canteen"]),
+          d("咖喱鸡肉饭 + 西兰花", 650, 31, "浓郁咖喱裹着鸡肉和土豆，幸福感爆棚。", "咖喱热量不低，米饭减到小半碗，蔬菜加倍。", ["meat","warm"], ["home","takeaway","out"]),
+          d("石锅拌饭（多菜少酱）", 610, 27, "五颜六色的蔬菜配煎蛋，拌开超有食欲。", "拌饭酱放一半，锅巴少吃几口。", ["meat","spicy"], ["out","takeaway","canteen"]),
+          d("凉皮 + 卤蛋 + 凉拌黄瓜", 520, 18, "酸辣凉皮配卤蛋，夏天吃最舒服。", "凉皮多放黄瓜丝，辣油少放一勺。", ["spicy","light"], ["out","takeaway","canteen"]),
+          d("白灼虾 + 蒜蓉生菜 + 杂粮饭", 530, 34, "虾肉清甜，生菜脆爽，减脂期也能吃很饱。", "蘸料用生抽加蒜末，别用油碟。", ["slim","light","meat"], ["home","out"]),
+          d("枫镇大肉面（外卖高评分·热销）", 680, 34, "苏州夏令名面，大肉酥烂酒香，汤清面细。", "大肉去肥边，面吃八分，汤少喝。", ["meat","warm"], ["takeaway","out"], "同得兴"),
+          d("三虾面（外卖高评分·热销）", 620, 32, "虾仁虾籽虾脑拌面，苏州时令天花板。", "时令限定，配一份烫青菜更均衡。", ["meat","light"], ["takeaway","out"], "裕兴记"),
+          d("松鼠鳜鱼（外卖高评分·热销）", 640, 36, "酸甜酥脆，苏帮菜招牌，多人分享最划算。", "和朋友分着吃，米饭小碗，配清炒时蔬。", ["meat"], ["takeaway","out"], "松鹤楼"),
+          d("响油鳝糊（外卖高评分·热销）", 580, 30, "鳝丝滑嫩蒜香浓，苏帮下饭名菜。", "油偏大，配青菜和糙米饭中和。", ["meat"], ["takeaway","out"], "协和菜馆"),
+          d("清炒虾仁（外卖高评分·热销）", 460, 34, "虾仁清甜弹牙，苏帮清淡代表，高蛋白低负担。", "配杂粮饭和时蔬，就是标准健康餐。", ["light","slim","meat"], ["takeaway","out"], "协和菜馆"),
+          d("清汤麻辣烫（外卖高评分·热销）", 560, 30, "外卖热销清汤版，多菜多蛋白也能过瘾。", "多选青菜豆腐鸡肉虾，丸子少拿，汤底清汤。", ["spicy","light"], ["takeaway","out"], "杨国福麻辣烫 / 张亮麻辣烫"),
+          d("沙县卤鸡腿饭（外卖高评分·热销）", 600, 34, "外卖国民饭，卤鸡腿配青菜卤蛋，性价比拉满。", "鸡腿去皮，米饭吃一小碗，卤汁少浇。", ["meat"], ["takeaway","canteen"], "沙县小吃"),
+          d("塔斯汀汉堡（外卖高评分·热销）", 650, 28, "现擀堡胚有嚼劲，外卖汉堡热销款。", "选鸡腿堡，配无糖饮料，薯条换玉米杯。", ["meat"], ["takeaway","out"], "塔斯汀中国汉堡"),
+          d("重庆小面（外卖高评分·热销）", 600, 22, "麻辣鲜香，豌豆软糯，外卖面食人气王。", "备注少油少辣，加煎蛋和青菜补营养。", ["spicy"], ["takeaway","out"], "外卖搜「重庆小面」选4.8分以上高评分店"),
+          d("兰州拉面（外卖高评分·热销）", 580, 30, "汤清面劲牛肉香，配凉拌菜很舒服。", "加一份牛肉和青菜，汤少喝。", ["meat","warm"], ["takeaway","out","canteen"], "外卖搜「兰州拉面」选4.8分以上高评分店"),
+          d("煲仔饭（外卖高评分·热销）", 660, 30, "锅巴焦香腊味浓，外卖煲仔饭热销款。", "腊味选鸡肉款，锅巴少吃，配烫青菜。", ["meat","warm"], ["takeaway","out"], "外卖搜「煲仔饭」选4.8分以上高评分店"),
+          d("轻食鸡胸糙米（外卖高评分·热销）", 500, 40, "鸡胸糙米时蔬一碗齐，轻食外卖高评分款。", "酱汁选油醋汁，糙米吃完很扛饿。", ["slim","light","meat"], ["takeaway","out"], "外卖搜「轻食」选4.8分以上高评分店（如沙拉拉轻食）"),
+          d("虾仁炒饭（外卖高评分·热销）", 590, 26, "虾仁弹牙饭粒分明，外卖炒饭热销款。", "备注少油多菜，配一份清汤。", ["meat","light"], ["takeaway","canteen"], "外卖搜「虾仁炒饭」选4.8分以上高评分店")
+        ],
+        dinner: [
+          d("番茄鸡蛋汤 + 蒸玉米", 380, 16, "清爽的汤配玉米，晚上吃刚刚好。", "玉米代替米饭，饱腹感更强。", ["light","warm","slim"], ["home","canteen"]),
+          d("清蒸鱼 + 凉拌黄瓜 + 小碗饭", 480, 32, "鱼肉加黄瓜，清清爽爽不长肉。", "晚饭米饭小半碗就够，鱼可以多吃。", ["light","meat","slim"], ["home","out"]),
+          d("虾仁豆腐汤 + 炒青菜", 420, 28, "鲜美的汤配青菜，蛋白质满满。", "豆腐和虾仁都是优质蛋白，晚上吃不怕胖。", ["light","warm","slim"], ["home","canteen","takeaway"]),
+          d("鸡胸沙拉 + 蒸南瓜", 430, 34, "沙拉配甜甜的南瓜，轻食晚餐首选。", "南瓜代替主食，甜糯又低卡。", ["slim","light"], ["home","takeaway"]),
+          d("菌菇豆腐煲 + 小米粥", 440, 22, "热乎乎的煲配小米粥，养胃又安神。", "菌菇多放几种，鲜味不用味精。", ["warm","light"], ["home","canteen"]),
+          d("牛肉丸冬瓜汤 + 青菜", 470, 27, "弹牙牛肉丸配清甜冬瓜，暖暖一碗。", "牛肉丸选纯牛肉的，别贪多，6 颗刚好。", ["meat","warm"], ["home","out","takeaway"]),
+          d("蒜蓉西兰花 + 蒸蛋 + 红薯", 410, 20, "蒸蛋嫩滑，红薯香甜，简单又营养。", "蒸蛋加温水过筛，口感像布丁。", ["slim","light"], ["home","canteen"]),
+          d("麻辣香锅（外卖高评分·热销）", 620, 30, "想吃辣的晚上来一锅，香辣过瘾。", "多选青菜、藕片、鸡肉，少选午餐肉和油条，备注少油。", ["spicy","meat"], ["out","takeaway"], "外卖搜「麻辣香锅」选4.8分以上高评分店"),
+          d("寿司拼盘 + 味噌汤", 520, 24, "清爽的寿司配热汤，精致又不腻。", "选鱼生和蔬菜卷，少选油炸和沙拉酱款。", ["light"], ["out","takeaway"]),
+          d("皮蛋豆腐 + 小米粥", 400, 19, "凉拌皮蛋豆腐配热粥，一凉一热很舒服。", "皮蛋一周吃两三次就好，豆腐可以多吃。", ["light","warm"], ["home","canteen"]),
+          d("番茄牛腩 + 炒青菜", 560, 33, "牛腩炖得软烂，番茄汤汁拌什么都香。", "牛腩提前焯水去油，青菜大份一点。", ["meat","warm"], ["home","out"]),
+          d("凉拌鸡丝 + 荞麦面", 470, 32, "鸡丝配黄瓜丝，荞麦面清爽低卡。", "料汁用生抽、醋、蒜末，辣油点缀即可。", ["slim","spicy","light"], ["home","takeaway"]),
+          d("海带排骨汤 + 凉拌菠菜", 490, 26, "海带补碘，排骨补钙，汤鲜味美。", "菠菜焯水去草酸，凉拌更健康。", ["warm","light"], ["home","canteen"]),
+          d("蔬菜鸡蛋炒饭（少油多菜）", 530, 19, "剩饭的华丽变身，蔬菜比饭还多。", "用不粘锅少放油，蔬菜切碎多放。", ["light"], ["home","canteen","takeaway"]),
+          d("清汤火锅（多菜多鱼虾）", 600, 36, "和朋友一起涮火锅，热闹又满足。", "锅底选清汤或菌菇，蘸料少油，丸子类少拿。", ["spicy","meat","warm"], ["out"]),
+          d("蒸饺 + 紫菜蛋花汤", 500, 22, "皮薄馅大的蒸饺配清汤，家常的幸福。", "蒸饺选虾仁或三鲜馅，醋里加姜丝。", ["meat","warm"], ["canteen","takeaway","out","home"]),
+          d("金针菇肥牛卷 + 青菜", 540, 29, "肥牛卷金针菇，酸汤煮一煮超开胃。", "肥牛脂肪高，搭配大量青菜一起吃。", ["meat","spicy"], ["home","out"]),
+          d("白灼虾 + 蒜蓉生菜 + 红薯", 450, 31, "高蛋白低脂肪，减脂晚餐天花板。", "虾蘸生抽蒜末，生菜大口吃。", ["slim","light","meat"], ["home","out"]),
+          d("炸鸡（外卖高评分·热销）", 720, 34, "外脆里嫩，偶尔放纵的外卖快乐源泉。", "选去皮鸡块或烤翅，配沙拉和无糖饮料，别天天吃。", ["meat"], ["takeaway","out"], "外卖搜「炸鸡」选4.8分以上高评分店（如正新鸡排、肯德基）"),
+          d("砂锅粥（外卖高评分·热销）", 480, 26, "海鲜砂锅粥鲜甜暖胃，晚上吃特别舒服。", "选虾蟹或干贝款，配凉拌青菜。", ["warm","light","meat"], ["takeaway","out"], "外卖搜「砂锅粥」选4.8分以上高评分店")
+        ],
+        snack: [
+          d("无糖酸奶 + 蓝莓", 150, 8, "酸酸甜甜，像吃甜品一样没负担。", "选配料表只有生牛乳和菌种的酸奶。", ["slim","light"], ["home","takeaway"]),
+          d("苹果 + 一小把坚果", 180, 4, "脆甜苹果配坚果，解馋又顶饿。", "坚果一小把约 10 克，别抱着罐子吃。", ["light","slim"], ["home","canteen","takeaway"]),
+          d("水煮蛋 + 小番茄", 110, 7, "蛋白质小加餐，健身前后都合适。", "提前煮好放冰箱，随拿随吃。", ["slim","meat"], ["home","canteen"]),
+          d("热牛奶 / 无糖豆浆", 130, 7, "暖暖一杯，睡前喝还能助眠。", "睡前一小时喝，别加糖。", ["warm","light"], ["home","canteen","takeaway"]),
+          d("蒸红薯一小块", 140, 2, "香甜软糯，天然的甜品。", "红薯代替下午的饼干，饱腹感强很多。", ["warm","slim"], ["home","canteen","takeaway"]),
+          d("黄瓜条 + 酸奶蘸酱", 90, 5, "脆脆的黄瓜蘸酸奶，清爽解腻。", "酸奶里加一点盐和黑胡椒，就是低卡蘸酱。", ["light","slim"], ["home"]),
+          d("橙子 / 猕猴桃", 100, 2, "补充维生素 C，皮肤会感谢你。", "水果吃整个的，别榨汁，纤维都在果肉里。", ["light","slim"], ["home","canteen","takeaway"]),
+          d("银耳雪梨羹", 120, 2, "润肺养颜，秋冬喝最舒服。", "少放冰糖，雪梨本身就很甜。", ["warm","light"], ["home","takeaway"]),
+          d("烤玉米半根", 160, 4, "香甜的玉米，追剧时的好伙伴。", "选甜玉米，别刷黄油和糖。", ["warm"], ["out","takeaway","canteen"]),
+          d("原味坚果一小把", 170, 5, "优质脂肪，越嚼越香。", "选原味无盐的，倒在小碟子里吃，控制量。", ["light"], ["home","takeaway"])
+        ]
+      };
+
+      var MEALS = [
+        { key: "breakfast", label: "早餐", slot: "早 餐" },
+        { key: "lunch", label: "午餐", slot: "午 餐" },
+        { key: "dinner", label: "晚餐", slot: "晚 餐" },
+        { key: "snack", label: "加餐", slot: "加 餐" }
+      ];
+      var MOODS = [
+        { key: "any", label: "随便都行" },
+        { key: "light", label: "清淡一点" },
+        { key: "spicy", label: "想吃辣" },
+        { key: "meat", label: "想吃肉" },
+        { key: "slim", label: "轻食减脂" },
+        { key: "warm", label: "暖乎养胃" }
+      ];
+      var SCENES = [
+        { key: "any", label: "都行" },
+        { key: "canteen", label: "食堂" },
+        { key: "takeaway", label: "外卖" },
+        { key: "home", label: "自己做" },
+        { key: "out", label: "出去吃" }
+      ];
+      var MOOD_LABEL = { light: "清淡", spicy: "辣味", meat: "肉肉", slim: "轻食", warm: "养胃" };
+      var ROLL_PHRASES = ["问问胃的意见…", "排除掉太油腻的…", "看看哪道最宠你…", "营养和好吃都要…", "马上就好，别眨眼…"];
+
+      // ---------------- 工具 ----------------
+      function $(id) { return document.getElementById(id); }
+      function hashSeed(str) {
+        var h = 2166136261;
+        for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return h >>> 0;
+      }
+      function seededRng(seed) {
+        var a = seed;
+        return function () {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          var t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function pickFrom(list, rng) { return list[Math.floor(rng() * list.length)]; }
+      function dateKey(dt) { return dt.getFullYear() + "-" + (dt.getMonth() + 1) + "-" + dt.getDate(); }
+
+      var toastTimer = null;
+      function toast(msg) {
+        var el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2400);
+      }
+      function copyText(text, okMsg) {
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); toast(okMsg); }
+          catch (e) { toast("复制失败，长按文字手动复制吧"); }
+          document.body.removeChild(ta);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, fallback);
+        } else { fallback(); }
+      }
+
+      // ---------------- 记忆（浏览器本地存储） ----------------
+      // 记在打开页面的这台手机浏览器里：喜欢 / 不想吃 / 最近吃过 / 偏好 / 喝水 / 今日菜单。
+      // 存储不可用时（如隐私模式）退化为本次打开内有效，不报错。
+      var MEM_KEY = "jin-tian-chi-shen-me:v1";
+      function blankMem() {
+        return { likes: [], dislikes: [], history: [], mood: "any", scene: "any", water: null, plan: null };
+      }
+      var mem = blankMem();
+      try {
+        var rawMem = window.localStorage.getItem(MEM_KEY);
+        if (rawMem) {
+          var parsed = JSON.parse(rawMem);
+          if (parsed && typeof parsed === "object") {
+            ["likes", "dislikes", "history"].forEach(function (k) {
+              if (Array.isArray(parsed[k])) mem[k] = parsed[k];
+            });
+            if (typeof parsed.mood === "string") mem.mood = parsed.mood;
+            if (typeof parsed.scene === "string") mem.scene = parsed.scene;
+            if (parsed.water && typeof parsed.water === "object") mem.water = parsed.water;
+            if (parsed.plan && typeof parsed.plan === "object") mem.plan = parsed.plan;
+          }
+        }
+      } catch (e) { /* 存储不可用，用内存里的 mem */ }
+      function saveMem() {
+        try { window.localStorage.setItem(MEM_KEY, JSON.stringify(mem)); } catch (e) { /* 忽略 */ }
+      }
+      function recentNames() {
+        // 最近 3 天内定过的菜，选菜时先避开
+        var cutoff = Date.now() - 3 * 24 * 3600 * 1000;
+        var names = [];
+        mem.history.forEach(function (h) {
+          if (h && h.ts >= cutoff && names.indexOf(h.name) < 0) names.push(h.name);
+        });
+        return names;
+      }
+
+      // ---------------- 状态 ----------------
+      var now = new Date();
+      var hour = now.getHours();
+      var state = {
+        meal: hour < 10 ? "breakfast" : hour < 15 ? "lunch" : hour < 21 ? "dinner" : "snack",
+        mood: MOODS.some(function (m) { return m.key === mem.mood; }) ? mem.mood : "any",
+        scene: SCENES.some(function (m) { return m.key === mem.scene; }) ? mem.scene : "any",
+        current: null,
+        lastName: "",
+        rolling: false,
+        confirmed: false
+      };
+
+      // 日期行
+      var WEEK = ["日", "一", "二", "三", "四", "五", "六"];
+      var mealNow = hour < 10 ? "早餐时间到" : hour < 15 ? "午餐时间到" : hour < 21 ? "晚餐时间到" : "夜宵别贪多哦";
+      $("dateline").textContent =
+        (now.getMonth() + 1) + "月" + now.getDate() + "日 · 星期" + WEEK[now.getDay()] + " · " + mealNow;
+
+      // ---------------- 筛选 chips ----------------
+      function buildChips(containerId, items, getKey, onPick, extraClass) {
+        var box = $(containerId);
+        items.forEach(function (item) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip" + (extraClass ? " " + extraClass : "");
+          btn.textContent = item.label;
+          btn.dataset.key = item.key;
+          btn.setAttribute("aria-pressed", getKey() === item.key ? "true" : "false");
+          btn.addEventListener("click", function () {
+            onPick(item.key);
+            Array.prototype.forEach.call(box.children, function (c) {
+              c.setAttribute("aria-pressed", c.dataset.key === item.key ? "true" : "false");
+            });
+          });
+          box.appendChild(btn);
+        });
+      }
+      function mealLabel(key) {
+        for (var i = 0; i < MEALS.length; i++) if (MEALS[i].key === key) return MEALS[i];
+        return MEALS[1];
+      }
+      buildChips("meal-chips", MEALS, function () { return state.meal; }, function (key) {
+        state.meal = key;
+        $("slot-meal").textContent = mealLabel(key).slot;
+        if (!state.current) $("slot-status").textContent = "选好了心情，就点下面的按钮。";
+      }, "meal");
+      buildChips("mood-chips", MOODS, function () { return state.mood; }, function (key) {
+        state.mood = key; mem.mood = key; saveMem();
+      });
+      buildChips("scene-chips", SCENES, function () { return state.scene; }, function (key) {
+        state.scene = key; mem.scene = key; saveMem();
+      });
+      $("slot-meal").textContent = mealLabel(state.meal).slot;
+
+      function candidatePool() {
+        var pool = DISHES[state.meal];
+        var byMood = state.mood === "any" ? pool : pool.filter(function (x) { return x.moods.indexOf(state.mood) >= 0; });
+        var byScene = state.scene === "any" ? byMood : byMood.filter(function (x) { return x.scenes.indexOf(state.scene) >= 0; });
+        var base = byScene.length ? byScene : (byMood.length ? byMood : pool);
+        // 记忆过滤：不想吃的不推，最近吃过的先避开；过滤完没得选时逐步放宽
+        var noDislike = base.filter(function (x) { return mem.dislikes.indexOf(x.name) < 0; });
+        if (!noDislike.length) return base;
+        var recent = recentNames();
+        var fresh = noDislike.filter(function (x) { return recent.indexOf(x.name) < 0; });
+        return fresh.length ? fresh : noDislike;
+      }
+      function weightedPick(list) {
+        // 喜欢的菜权重 3 倍，更容易被抽中
+        var total = 0;
+        list.forEach(function (x) { total += mem.likes.indexOf(x.name) >= 0 ? 3 : 1; });
+        var r = Math.random() * total;
+        for (var i = 0; i < list.length; i++) {
+          r -= mem.likes.indexOf(list[i].name) >= 0 ? 3 : 1;
+          if (r < 0) return list[i];
+        }
+        return list[list.length - 1];
+      }
+
+      // ---------------- 随机滚动 ----------------
+      var rollBtn = $("roll-btn"), confirmBtn = $("confirm-btn"), copyBtn = $("copy-btn");
+      var likeBtn = $("like-btn"), dislikeBtn = $("dislike-btn");
+      function syncLikeButtons() {
+        if (!state.current) return;
+        var liked = mem.likes.indexOf(state.current.name) >= 0;
+        var disliked = mem.dislikes.indexOf(state.current.name) >= 0;
+        likeBtn.setAttribute("aria-pressed", liked ? "true" : "false");
+        likeBtn.textContent = liked ? "已记下喜欢" : "喜欢这个";
+        dislikeBtn.setAttribute("aria-pressed", disliked ? "true" : "false");
+        dislikeBtn.textContent = disliked ? "已记下不想吃" : "不想吃这个";
+      }
+      function showResult(dish) {
+        $("result-desc").textContent = dish.desc;
+        var shopEl = $("result-shop");
+        if (dish.shop) { shopEl.textContent = "点外卖去这家：" + dish.shop; shopEl.hidden = false; }
+        else { shopEl.textContent = ""; shopEl.hidden = true; }
+        $("stat-kcal").textContent = dish.kcal;
+        $("stat-protein").textContent = dish.protein;
+        $("stat-tags").textContent = dish.moods.map(function (m) { return MOOD_LABEL[m]; }).join(" · ");
+        $("result-tip").textContent = dish.tip;
+        $("result").classList.add("show");
+        confirmBtn.hidden = false;
+        copyBtn.hidden = false;
+        likeBtn.hidden = false;
+        dislikeBtn.hidden = false;
+        syncLikeButtons();
+        confirmBtn.textContent = "就吃这个";
+        state.confirmed = false;
+      }
+      function roll() {
+        if (state.rolling) return;
+        var pool = candidatePool();
+        var choices = pool.filter(function (x) { return x.name !== state.lastName; });
+        if (!choices.length) choices = pool;
+        var finalDish = weightedPick(choices);
+        state.rolling = true;
+        rollBtn.disabled = true;
+        rollBtn.textContent = "正在帮你纠结…";
+        confirmBtn.hidden = true;
+        copyBtn.hidden = true;
+        likeBtn.hidden = true;
+        dislikeBtn.hidden = true;
+        $("result").classList.remove("show");
+        $("result-shop").hidden = true;
+        var nameEl = $("slot-name"), statusEl = $("slot-status");
+        nameEl.classList.remove("pop");
+        nameEl.classList.add("rolling");
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var steps = reduced ? 1 : 22;
+        var step = 0;
+        function tick() {
+          step++;
+          if (step < steps) {
+            nameEl.textContent = pickFrom(pool, Math.random).name;
+            if (step % 5 === 0) statusEl.textContent = pickFrom(ROLL_PHRASES, Math.random);
+            var delay = 45 + Math.pow(step / steps, 2) * 190;
+            setTimeout(tick, delay);
+          } else {
+            nameEl.textContent = finalDish.name;
+            nameEl.classList.remove("rolling");
+            nameEl.classList.add("pop");
+            statusEl.textContent = "就是它了，今天的" + mealLabel(state.meal).label + "有着落啦。";
+            state.current = finalDish;
+            state.lastName = finalDish.name;
+            state.rolling = false;
+            rollBtn.disabled = false;
+            rollBtn.textContent = "不喜欢，换一个";
+            showResult(finalDish);
+          }
+        }
+        tick();
+      }
+      rollBtn.addEventListener("click", roll);
+
+      confirmBtn.addEventListener("click", function () {
+        if (!state.current || state.confirmed) return;
+        state.confirmed = true;
+        confirmBtn.textContent = "定了，就吃它";
+        $("slot-status").textContent = "好好吃饭，吃完记得夸夸自己。";
+        // 记进历史，下次选菜避开最近吃过的
+        var today = dateKey(new Date());
+        mem.history = mem.history.filter(function (h) {
+          return !(h.date === today && h.meal === state.meal && h.name === state.current.name);
+        });
+        mem.history.unshift({ name: state.current.name, meal: state.meal, date: today, ts: Date.now() });
+        mem.history = mem.history.slice(0, 30);
+        saveMem();
+        renderMemory();
+        confetti();
+        toast("已定下：" + state.current.name);
+      });
+      likeBtn.addEventListener("click", function () {
+        if (!state.current) return;
+        var name = state.current.name;
+        var i = mem.likes.indexOf(name);
+        if (i >= 0) { mem.likes.splice(i, 1); toast("已取消喜欢：" + name); }
+        else {
+          mem.likes.push(name);
+          var j = mem.dislikes.indexOf(name);
+          if (j >= 0) mem.dislikes.splice(j, 1);
+          toast("记住了，以后多推它");
+        }
+        saveMem(); syncLikeButtons(); renderMemory();
+      });
+      dislikeBtn.addEventListener("click", function () {
+        if (!state.current) return;
+        var name = state.current.name;
+        var i = mem.dislikes.indexOf(name);
+        if (i >= 0) { mem.dislikes.splice(i, 1); toast("已恢复，以后还会推它"); }
+        else {
+          mem.dislikes.push(name);
+          var j = mem.likes.indexOf(name);
+          if (j >= 0) mem.likes.splice(j, 1);
+          toast("记住了，以后不推它，点换一个吧");
+        }
+        saveMem(); syncLikeButtons(); renderMemory();
+      });
+      copyBtn.addEventListener("click", function () {
+        if (!state.current) return;
+        var text = "今天" + mealLabel(state.meal).label + "吃：" + state.current.name +
+          (state.current.shop ? "\n点外卖去这家：" + state.current.shop : "") +
+          "（约" + state.current.kcal + "大卡）\n" + state.current.desc +
+          "\n小提醒：" + state.current.tip;
+        copyText(text, "复制好了，粘贴发给他吧");
+      });
+
+      function confetti() {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var box = $("confetti");
+        var colors = ["#e4572e", "#1e7a52", "#f2b134", "#7fc8a9", "#e88ca0"];
+        for (var i = 0; i < 42; i++) {
+          var piece = document.createElement("i");
+          piece.style.left = Math.random() * 100 + "vw";
+          piece.style.background = colors[i % colors.length];
+          piece.style.animationDuration = 1.6 + Math.random() * 1.4 + "s";
+          piece.style.animationDelay = Math.random() * 0.35 + "s";
+          piece.style.transform = "rotate(" + Math.random() * 180 + "deg)";
+          box.appendChild(piece);
+        }
+        setTimeout(function () { box.innerHTML = ""; }, 3600);
+      }
+
+      // ---------------- 今日安排 ----------------
+      var plan = {};
+      function savePlan() {
+        mem.plan = { date: dateKey(now), names: {} };
+        MEALS.forEach(function (meal) { mem.plan.names[meal.key] = plan[meal.key].name; });
+        saveMem();
+      }
+      function generatePlan(rng) {
+        plan = {
+          breakfast: pickFrom(DISHES.breakfast, rng),
+          lunch: pickFrom(DISHES.lunch, rng),
+          dinner: pickFrom(DISHES.dinner, rng),
+          snack: pickFrom(DISHES.snack, rng)
+        };
+        savePlan();
+        renderPlan();
+      }
+      function restorePlan() {
+        if (!mem.plan || mem.plan.date !== dateKey(now) || !mem.plan.names) return false;
+        var restored = {};
+        for (var i = 0; i < MEALS.length; i++) {
+          var key = MEALS[i].key;
+          var found = null;
+          DISHES[key].forEach(function (x) { if (x.name === mem.plan.names[key]) found = x; });
+          if (!found) return false;
+          restored[key] = found;
+        }
+        plan = restored;
+        renderPlan();
+        return true;
+      }
+      function renderPlan() {
+        var list = $("plan-list");
+        list.innerHTML = "";
+        var totalKcal = 0, totalProtein = 0;
+        MEALS.forEach(function (meal) {
+          var dish = plan[meal.key];
+          totalKcal += dish.kcal; totalProtein += dish.protein;
+          var row = document.createElement("div");
+          row.className = "meal-row";
+          var badge = document.createElement("div");
+          badge.className = "meal-badge";
+          badge.textContent = meal.label.charAt(0);
+          var body = document.createElement("div");
+          body.className = "meal-body";
+          var name = document.createElement("p");
+          name.className = "meal-name";
+          name.textContent = meal.label + " · " + dish.name;
+          var meta = document.createElement("p");
+          meta.className = "meal-meta";
+          meta.textContent = "约 " + dish.kcal + " 大卡 · 蛋白质 " + dish.protein + " 克" + (dish.shop ? " · 点外卖：" + dish.shop : "") + " · " + dish.desc;
+          body.appendChild(name); body.appendChild(meta);
+          var swap = document.createElement("button");
+          swap.type = "button";
+          swap.className = "btn btn-sm swap";
+          swap.textContent = "换一道";
+          swap.setAttribute("aria-label", "换一道" + meal.label);
+          swap.addEventListener("click", function () {
+            var pool = DISHES[meal.key].filter(function (x) { return x.name !== plan[meal.key].name; });
+            plan[meal.key] = pickFrom(pool, Math.random);
+            savePlan();
+            renderPlan();
+          });
+          row.appendChild(badge); row.appendChild(body); row.appendChild(swap);
+          list.appendChild(row);
+        });
+        $("plan-kcal").textContent = totalKcal;
+        $("plan-protein").textContent = totalProtein;
+      }
+      if (!restorePlan()) generatePlan(seededRng(hashSeed("plan-" + dateKey(now))));
+      $("reshuffle-btn").addEventListener("click", function () {
+        generatePlan(Math.random);
+        toast("换好啦，这套怎么样？");
+      });
+      $("copy-plan-btn").addEventListener("click", function () {
+        var lines = ["今日健康菜单（" + (now.getMonth() + 1) + "月" + now.getDate() + "日）"];
+        MEALS.forEach(function (meal) {
+          lines.push(meal.label + "：" + plan[meal.key].name + (plan[meal.key].shop ? "（点外卖：" + plan[meal.key].shop + "）" : "") + "（约" + plan[meal.key].kcal + "大卡）");
+        });
+        lines.push("全天约 " + $("plan-kcal").textContent + " 大卡，蛋白质约 " + $("plan-protein").textContent + " 克");
+        copyText(lines.join("\n"), "今日菜单复制好了");
+      });
+
+      // ---------------- 一周参考 ----------------
+      var monday = new Date(now);
+      var dow = (now.getDay() + 6) % 7; // 周一=0
+      monday.setDate(now.getDate() - dow);
+      var weekData = [];
+      for (var i = 0; i < 7; i++) {
+        var day = new Date(monday);
+        day.setDate(monday.getDate() + i);
+        var rng = seededRng(hashSeed("week-" + dateKey(day)));
+        weekData.push({
+          date: day,
+          breakfast: pickFrom(DISHES.breakfast, rng),
+          lunch: pickFrom(DISHES.lunch, rng),
+          dinner: pickFrom(DISHES.dinner, rng)
+        });
+      }
+      var weekTabs = $("week-tabs");
+      function renderWeek(idx) {
+        var day = weekData[idx];
+        var list = $("week-list");
+        list.innerHTML = "";
+        [["早餐", day.breakfast], ["午餐", day.lunch], ["晚餐", day.dinner]].forEach(function (pair) {
+          var li = document.createElement("li");
+          var when = document.createElement("span"); when.className = "when"; when.textContent = pair[0];
+          var what = document.createElement("span"); what.className = "what"; what.textContent = pair[1].name + (pair[1].shop ? " · " + pair[1].shop : "");
+          var kcal = document.createElement("span"); kcal.className = "kcal"; kcal.textContent = "约" + pair[1].kcal + "大卡";
+          li.appendChild(when); li.appendChild(what); li.appendChild(kcal);
+          list.appendChild(li);
+        });
+        Array.prototype.forEach.call(weekTabs.children, function (c, j) {
+          c.setAttribute("aria-pressed", j === idx ? "true" : "false");
+        });
+      }
+      weekData.forEach(function (day, idx) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "week-tab";
+        btn.innerHTML = "周" + WEEK[day.date.getDay()] +
+          (idx === dow ? '<span class="today-dot">今天</span>' : '<span class="today-dot">' + (day.date.getMonth() + 1) + "/" + day.date.getDate() + "</span>");
+        btn.setAttribute("aria-label", "查看周" + WEEK[day.date.getDay()] + "菜单");
+        btn.addEventListener("click", function () { renderWeek(idx); });
+        weekTabs.appendChild(btn);
+      });
+      renderWeek(dow);
+
+      // ---------------- 喝水打卡 ----------------
+      var waterBox = $("water");
+      var waterCount = (mem.water && mem.water.date === dateKey(now) &&
+        typeof mem.water.count === "number") ? Math.min(8, Math.max(0, mem.water.count)) : 0;
+      var dropSvg = '<svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 2 C12 2 4 13 4 19 a8 8 0 0 0 16 0 C20 13 12 2 12 2 Z"/></svg>';
+      function renderWater() {
+        Array.prototype.forEach.call(waterBox.children, function (c, idx) {
+          c.setAttribute("aria-pressed", idx < waterCount ? "true" : "false");
+        });
+        $("water-sub").textContent = waterCount >= 8
+          ? "8 杯喝满啦，今天水润润的。"
+          : "已喝 " + waterCount + " 杯，还差 " + (8 - waterCount) + " 杯，慢慢来。";
+      }
+      for (var w = 0; w < 8; w++) {
+        (function (idx) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "drop";
+          btn.innerHTML = dropSvg;
+          btn.setAttribute("aria-label", "第 " + (idx + 1) + " 杯水");
+          btn.addEventListener("click", function () {
+            waterCount = waterCount === idx + 1 ? idx : idx + 1;
+            mem.water = { date: dateKey(now), count: waterCount };
+            saveMem();
+            renderWater();
+            if (waterCount === 8) toast("喝水目标达成，夸夸你");
+          });
+          waterBox.appendChild(btn);
+        })(w);
+      }
+      renderWater();
+
+      // ---------------- 记忆区渲染 ----------------
+      function memChips(boxId, emptyId, names, onRemove) {
+        var box = $(boxId);
+        box.innerHTML = "";
+        $(emptyId).style.display = names.length ? "none" : "";
+        names.forEach(function (name) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mem-chip";
+          btn.setAttribute("aria-label", "移除 " + name);
+          btn.appendChild(document.createTextNode(name));
+          var x = document.createElement("span");
+          x.className = "x"; x.textContent = "×";
+          btn.appendChild(x);
+          btn.addEventListener("click", function () { onRemove(name); });
+          box.appendChild(btn);
+        });
+      }
+      function renderMemory() {
+        var list = $("mem-history");
+        list.innerHTML = "";
+        var shown = mem.history.slice(0, 6);
+        $("mem-history-empty").style.display = shown.length ? "none" : "";
+        shown.forEach(function (h) {
+          var li = document.createElement("li");
+          var when = document.createElement("span");
+          when.className = "when";
+          var parts = String(h.date || "").split("-");
+          when.textContent = (parts.length === 3 ? parts[1] + "月" + parts[2] + "日" : "") +
+            " " + mealLabel(h.meal).label;
+          var what = document.createElement("span");
+          what.textContent = h.name;
+          li.appendChild(when); li.appendChild(what);
+          list.appendChild(li);
+        });
+        memChips("mem-likes", "mem-likes-empty", mem.likes, function (name) {
+          mem.likes = mem.likes.filter(function (n) { return n !== name; });
+          saveMem(); renderMemory(); syncLikeButtons();
+        });
+        memChips("mem-dislikes", "mem-dislikes-empty", mem.dislikes, function (name) {
+          mem.dislikes = mem.dislikes.filter(function (n) { return n !== name; });
+          saveMem(); renderMemory(); syncLikeButtons();
+          toast("已恢复：" + name);
+        });
+        var recent = recentNames().length;
+        var hint = "";
+        if (mem.history.length) hint = "上次定了「" + mem.history[0].name + "」，这次避开最近吃过的 " + recent + " 道。";
+        if (mem.likes.length) hint += (hint ? " " : "") + "喜欢的 " + mem.likes.length + " 道会多推。";
+        if (mem.dislikes.length) hint += (hint ? " " : "") + "不想吃的 " + mem.dislikes.length + " 道不推。";
+        $("mem-hint").textContent = hint;
+      }
+      var clearArmed = false, clearTimer = null;
+      $("mem-clear-btn").addEventListener("click", function () {
+        if (!clearArmed) {
+          clearArmed = true;
+          this.textContent = "再点一次，全部清空";
+          var btn = this;
+          clearTimer = setTimeout(function () {
+            clearArmed = false; btn.textContent = "清空全部记忆";
+          }, 3000);
+          return;
+        }
+        clearTimeout(clearTimer);
+        clearArmed = false;
+        this.textContent = "清空全部记忆";
+        mem = blankMem();
+        saveMem();
+        renderMemory();
+        syncLikeButtons();
+        toast("记忆已清空，从头认识你的口味");
+      });
+      renderMemory();
+    </script>
+  </body>
+</html>
